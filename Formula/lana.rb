@@ -1,8 +1,8 @@
 class Lana < Formula
   desc "Verified register-based language with explicit uncertainty"
   homepage "https://github.com/oponite/lana"
-  url "https://github.com/oponite/lana/releases/download/v4.3.0/lana-4.3.0-source.tar.gz"
-  sha256 "a22ba605637155a68c770016b8ed12a18c6a65b4bf7e317f82f0a6ec33d493b6"
+  url "https://github.com/oponite/lana/releases/download/v4.4.0/lana-4.4.0-source.tar.gz"
+  sha256 "9d5d6ec3352b2993be489b703969721eeb7af3080c7eb40413b80c999e7c55be"
   license "Apache-2.0"
 
   depends_on "python@3.14" => :build
