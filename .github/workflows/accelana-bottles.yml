@@ -1,0 +1,59 @@
+# Builds Accelana's bottles and proves that they install. It publishes nothing: upload the artifacts by hand.
+name: Build Accelana bottles
+
+on:
+  push:
+    branches: ["accelana-*"]
+    paths: ["Formula/accelana.rb", ".github/workflows/accelana-bottles.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bottle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      FORMULA: oponite/nitebrews/accelana
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@d482da0e602890d3160aade42e72c8556103bf04
+        with:
+          stable: true
+      - name: Build the bottle
+        run: |
+          cmp Formula/accelana.rb "$(brew --repo oponite/nitebrews)/Formula/accelana.rb"
+          brew trust --formula "$FORMULA"
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/accelana.rb)
+          brew install --build-bottle "$FORMULA"
+          brew test "$FORMULA"
+          brew bottle --json --no-rebuild "$FORMULA" \
+            --root-url "https://github.com/oponite/homebrew-nitebrews/releases/download/accelana-$version"
+          cat ./*.bottle.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bottle-${{ matrix.os }}
+          path: "*.bottle.*"
+          if-no-files-found: error
+      - name: Audit the formula
+        continue-on-error: true # the homepage is private for now
+        run: brew audit --strict --formula "$FORMULA"
+      - name: Install the bottle as a user does, model included
+        run: |
+          df -h /
+          brew uninstall "$FORMULA"
+          brew install ./*.bottle.tar.gz
+          brew test "$FORMULA"
+          accelana --version
+          accelana list | tee /dev/stderr | grep -q "openai/gpt-oss-20b -q 4"
+          keg=$(brew --prefix "$FORMULA")
+          "$keg/libexec/bin/python" -c "import mlx.core as mx; assert mx.arange(4).sum().item() == 6"
