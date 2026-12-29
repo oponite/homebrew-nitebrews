@@ -6,6 +6,12 @@ class Accelana < Formula
   version "0.2.1"
   license "Apache-2.0"
 
+  bottle do
+    root_url "https://github.com/oponite/homebrew-nitebrews/releases/download/accelana-0.2.1"
+    sha256 cellar: :any, arm64_tahoe:   "840b5b3e2a27d7cf637e31099e8d1588bff2a7dc32ad311118d75788c1886298"
+    sha256 cellar: :any, arm64_sequoia: "fa7a7888ca22cc5972e3349d06a6a4fe5718540d7f762ce06ee14696632b1257"
+  end
+
   depends_on arch: :arm64
   depends_on macos: :sonoma
   depends_on "python@3.13"
